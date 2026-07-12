@@ -22,10 +22,10 @@ import java.util.UUID;
 @NoArgsConstructor
 public class Telemetry {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.UUID)
     @Column(name = "id")
     @EqualsAndHashCode.Include
-    private Long id;
+    private UUID id;
 
     @Column(name = "device_id", nullable = false)
     private UUID deviceId;
@@ -46,6 +46,7 @@ public class Telemetry {
     private Instant createdAt;
 
     public Telemetry(UUID deviceId, double temperature, double airHumidity, double soilHumidity, double illumination) {
+        this.id = UUID.randomUUID();
         this.deviceId = deviceId;
         this.temperature = temperature;
         this.airHumidity = airHumidity;

@@ -7,7 +7,7 @@ import java.util.UUID;
 
 @Data
 public class TelemetryDTO {
-    private Long id;
+    private UUID id;
     private UUID deviceId;
     private double temperature;
     private double airHumidity;
