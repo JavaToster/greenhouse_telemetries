@@ -1,22 +1,18 @@
 package com.example.greenhouse_telemetries.DTO.error;
 
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.Date;
 
-@Data
-@NoArgsConstructor
-@AllArgsConstructor
-public class ErrorResponseDTO {
-    private int statusCode;
-    private String message;
-    private long timestamp;
-
+@Schema(description = "Standard error response")
+public record ErrorResponseDTO(
+        @Schema(description = "HTTP status code", example = "400")
+        int statusCode,
+        @Schema(description = "Human-readable error message", example = "Validation error")
+        String message,
+        @Schema(description = "Unix timestamp in milliseconds", example = "1710000000000")
+        long timestamp
+) {
     public ErrorResponseDTO(int statusCode, String message) {
-        this.statusCode = statusCode;
-        this.message = message;
-        this.timestamp = new Date().getTime();
+        this(statusCode, message, new Date().getTime());
     }
 }

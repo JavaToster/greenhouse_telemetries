@@ -1,17 +1,14 @@
 package com.example.greenhouse_telemetries.DTO.telemetry;
 
-import lombok.Data;
-
 import java.time.Instant;
 import java.util.UUID;
 
-@Data
-public class TelemetryDTO {
-    private UUID id;
-    private UUID deviceId;
-    private double temperature;
-    private double airHumidity;
-    private double soilHumidity;
-    private double illumination;
-    private Instant createdAt;
-}
+public record TelemetryDTO(
+        UUID id,
+        UUID deviceId,
+        double temperature,
+        double airHumidity,
+        double soilHumidity,
+        double illumination,
+        Instant createdAt
+) {}

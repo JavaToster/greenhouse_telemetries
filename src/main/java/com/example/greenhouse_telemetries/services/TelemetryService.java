@@ -33,14 +33,14 @@ public class TelemetryService {
     @Transactional(propagation = Propagation.REQUIRED, isolation = Isolation.READ_COMMITTED)
     public Telemetry add(AddTelemetryDTO dto, UUID deviceId) {
         log.info("Saving new telemetry for device [{}]: temp={}, airHum={}, soilHum={}, lux={}",
-                deviceId, dto.getTemperature(), dto.getAirHumidity(), dto.getSoilHumidity(), dto.getIllumination());
+                deviceId, dto.temperature(), dto.airHumidity(), dto.soilHumidity(), dto.illumination());
 
         Telemetry telemetry = new Telemetry(
                 deviceId,
-                dto.getTemperature(),
-                dto.getAirHumidity(),
-                dto.getSoilHumidity(),
-                dto.getIllumination()
+                dto.temperature(),
+                dto.airHumidity(),
+                dto.soilHumidity(),
+                dto.illumination()
         );
 
         Telemetry saved = telemetryStore.save(telemetry);
@@ -60,7 +60,7 @@ public class TelemetryService {
             return createEmptyClusterTelemetryDTO(clusterId);
         }
 
-        List<UUID> deviceIds = devices.stream().map(DeviceDTO::getId).toList();
+        List<UUID> deviceIds = devices.stream().map(DeviceDTO::id).toList();
         log.debug("Extracted device IDs for window-function DB query: {}", deviceIds);
 
         List<Telemetry> latestTelemetries = telemetryStore.findTopNByDeviceIds(deviceIds, limit);
@@ -73,26 +73,17 @@ public class TelemetryService {
                 ));
 
         List<DeviceTelemetryDTO> deviceTelemetry = devices.stream()
-                .map(device -> {
-                    DeviceTelemetryDTO dto = new DeviceTelemetryDTO();
-                    dto.setDeviceId(device.getId());
-                    dto.setTelemetries(telemetryByDevice.getOrDefault(device.getId(), List.of()));
-                    return dto;
-                })
+                .map(device -> new DeviceTelemetryDTO(
+                        device.id(),
+                        telemetryByDevice.getOrDefault(device.id(), List.of())
+                ))
                 .toList();
 
-        ClusterTelemetryDTO result = new ClusterTelemetryDTO();
-        result.setClusterId(clusterId);
-        result.setDevices(deviceTelemetry);
-
         log.info("Successfully compiled cluster [{}] telemetry with window-function filtering.", clusterId);
-        return result;
+        return new ClusterTelemetryDTO(clusterId, deviceTelemetry);
     }
 
     private ClusterTelemetryDTO createEmptyClusterTelemetryDTO(UUID clusterId) {
-        ClusterTelemetryDTO result = new ClusterTelemetryDTO();
-        result.setClusterId(clusterId);
-        result.setDevices(List.of());
-        return result;
+        return new ClusterTelemetryDTO(clusterId, List.of());
     }
 }
