@@ -31,7 +31,6 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponseDTO> exceptionHandle(MethodArgumentNotValidException exc) {
-        // Собираем все ошибки валидации полей в одну строчку для лога
         String detailedMessage = exc.getBindingResult().getFieldErrors().stream()
                 .map(error -> error.getField() + ": " + error.getDefaultMessage())
                 .collect(Collectors.joining(", "));
@@ -78,7 +77,6 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ErrorResponseDTO> exceptionHandle(HttpMessageNotReadableException exc) {
-        // Вытаскиваем корень проблемы (например, синтаксическая ошибка JSON парсинга)
         log.warn("Malformed JSON request or missing body: {}", exc.getMostSpecificCause().getMessage());
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(new ErrorResponseDTO(HttpStatus.BAD_REQUEST.value(), "Request body is missing or malformed JSON"));
